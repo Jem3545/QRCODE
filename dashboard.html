@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Visitor Logbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-pink: #ff006e;
+      --neon-purple: #8338ec;
+      --neon-blue: #3a86ff;
+      --neon-green: #00ff88;
+      --neon-cyan: #06ffa5;
+      --dark-bg: #0a0a0a;
+      --dark-surface: rgba(0, 0, 0, 0.7);
+      --dark-surface-2: rgba(255, 255, 255, 0.05);
+      --text-primary: #ffffff;
+      --text-secondary: #b0b0b0;
+      --spacing-4: 1rem;
+      --spacing-6: 1.5rem;
+      --spacing-8: 2rem;
+      --spacing-10: 2.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --glow-pink: 0 0 20px rgba(255, 0, 110, 0.3);
+      --glow-purple: 0 0 20px rgba(131, 56, 236, 0.3);
+      --glow-green: 0 0 20px rgba(0, 255, 136, 0.3);
+      --transition-normal: 300ms ease-in-out;
+      --font-cyber: 'Orbitron', monospace;
+      --font-body: 'Rajdhani', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--dark-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: var(--spacing-4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-6);
+      flex-wrap: wrap;
+      gap: var(--spacing-4);
+    }
+
+    .dashboard-title {
+      font-family: var(--font-cyber);
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(45deg, var(--neon-pink), var(--neon-purple), var(--neon-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: var(--spacing-4);
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: var(--dark-surface-2);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 0, 110, 0.3);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-4);
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-cyber);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--neon-green);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .actions {
+      display: flex;
+      gap: var(--spacing-4);
+      margin-bottom: var(--spacing-6);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-purple);
+    }
+
+    .btn-success {
+      background: linear-gradient(45deg, var(--neon-green), #28a745);
+      color: white;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-green);
+    }
+
+    .btn-danger {
+      background: linear-gradient(45deg, var(--neon-pink), #dc3545);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-pink);
+    }
+
+    .btn-filter {
+      background: linear-gradient(45deg, #8338ec, #3a86ff);
+      color: white;
+    }
+
+    .btn-filter:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(58, 134, 255, 0.4);
+    }
+
+    .btn-filter.active {
+      background: linear-gradient(45deg, #00ff88, #06ffa5);
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    }
+
+    .table-container {
+      background: var(--dark-surface-2);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 0, 110, 0.3);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-4);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    thead {
+      background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+    }
+
+    th {
+      padding: var(--spacing-4);
+      text-align: left;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--font-cyber);
+    }
+
+    td {
+      padding: var(--spacing-4);
+      border-bottom: 1px solid rgba(255, 0, 110, 0.2);
+      color: var(--text-primary);
+    }
+
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 0, 110, 0.1);
+    }
+
+    .no-data {
+      text-align: center;
+      padding: var(--spacing-10);
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-student {
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+      color: white;
+    }
+
+    .badge-teacher {
+      background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+      color: white;
+    }
+
+    .badge-visitor {
+      background: linear-gradient(45deg, var(--neon-green), var(--neon-cyan));
+      color: #000;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+      }
+
+      .stats {
+        width: 100%;
+      }
+
+      .stat-card {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="dashboard-title">Admin Dashboard</h1>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="window.location.href='admin.html'">← Back to Login</button>
+      <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="stats" id="statsContainer">
+    <!-- Stats will be inserted here -->
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-filter" id="filterAll" onclick="filterVisitors('all')">👥 All</button>
+    <button class="btn btn-filter" id="filterStudent" onclick="filterVisitors('Student')">🎓 Students</button>
+    <button class="btn btn-filter" id="filterTeacher" onclick="filterVisitors('Teacher')">👨‍🏫 Teachers</button>
+    <button class="btn btn-filter" id="filterVisitor" onclick="filterVisitors('Visitor')">👤 Visitors</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-success" onclick="downloadAsTxt()">📥 Download as TXT</button>
+    <button class="btn btn-success" onclick="downloadAsCsv()">📊 Download as CSV</button>
+    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Contact</th>
+          <th>Email</th>
+          <th>Purpose</th>
+          <th>Visit Time</th>
+        </tr>
+      </thead>
+      <tbody id="visitorTableBody">
+        <tr>
+          <td colspan="6" class="no-data">No visitor data found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Check if user is logged in
+    if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+      window.location.href = 'admin.html';
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.removeItem('adminLoggedIn');
+        sessionStorage.removeItem('adminLoginTime');
+        window.location.href = 'admin.html';
+      }
+    }
+
+    let currentFilter = 'all';
+
+    function loadVisitorData() {
+      const visitors = JSON.parse(localStorage.getItem('visitors')) || [];
+      const tbody = document.getElementById('visitorTableBody');
+      
+      // Update stats
+      updateStats(visitors);
+      
+      // Filter visitors based on current filter
+      let filteredVisitors = visitors;
+      if (currentFilter !== 'all') {
+        filteredVisitors = visitors.filter(v => v.category === currentFilter);
+      }
+      
+      if (filteredVisitors.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No visitor data found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = filteredVisitors.map(visitor => `
+        <tr>
+          <td>${escapeHtml(visitor.name)}</td>
+          <td><span class="badge badge-${visitor.category.toLowerCase()}">${escapeHtml(visitor.category)}</span></td>
+          <td>${escapeHtml(visitor.contact)}</td>
+          <td>${escapeHtml(visitor.email)}</td>
+          <td>${escapeHtml(visitor.purpose)}</td>
+          <td>${escapeHtml(visitor.time)}</td>
+        </tr>
+      `).join('');
+
+      // Set active filter button
+      document.querySelectorAll('.btn-filter').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(`filter${currentFilter === 'all' ? 'All' : currentFilter}`).classList.add('active');
+    }
+
+    function filterVisitors(category) {
+      currentFilter = category;
+      loadVisitorData();
+    }
+
+    function updateStats(visitors) {
+      const statsContainer = document.getElementById('statsContainer');
+      const total = visitors.length;
+      const students = visitors.filter(v => v.category === 'Student').length;
+      const teachers = visitors.filter(v => v.category === 'Teacher').length;
+      const visitors_count = visitors.filter(v => v.category === 'Visitor').length;
+      
+      statsContainer.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-number">${total}</div>
+          <div class="stat-label">Total Visitors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">${students}</div>
+          <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">${teachers}</div>
+          <div class="stat-label">Teachers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">${visitors_count}</div>
+          <div class="stat-label">Visitors</div>
+        </div>
+      `;
+    }
+
+    function downloadAsTxt() {
+      let visitors = JSON.parse(localStorage.getItem('visitors')) || [];
+      
+      if (visitors.length === 0) {
+        alert('No data to download!');
+        return;
+      }
+      
+      let txtContent = 'VISITOR LOGBOOK - ADMIN EXPORT\n';
+      txtContent += '='.repeat(50) + '\n\n';
+      
+      visitors.forEach((visitor, index) => {
+        txtContent += `VISITOR #${index + 1}\n`;
+        txtContent += '-'.repeat(50) + '\n';
+        txtContent += `Name: ${visitor.name}\n`;
+        txtContent += `Category: ${visitor.category}\n`;
+        txtContent += `Contact: ${visitor.contact}\n`;
+        txtContent += `Email: ${visitor.email}\n`;
+        txtContent += `Purpose: ${visitor.purpose}\n`;
+        txtContent += `Date/Time: ${visitor.time}\n`;
+        txtContent += '\n';
+      });
+      
+      txtContent += `\nTotal Visitors: ${visitors.length}\n`;
+      txtContent += `Export Date: ${new Date().toLocaleString()}\n`;
+      
+      const blob = new Blob([txtContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `visitor_logbook_${new Date().getTime()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadAsCsv() {
+      let visitors = JSON.parse(localStorage.getItem('visitors')) || [];
+      
+      if (visitors.length === 0) {
+        alert('No data to download!');
+        return;
+      }
+      
+      let csvContent = 'Name,Category,Contact,Email,Purpose,Date/Time\n';
+      
+      visitors.forEach(visitor => {
+        const row = [
+          `"${visitor.name}"`,
+          `"${visitor.category}"`,
+          `"${visitor.contact}"`,
+          `"${visitor.email}"`,
+          `"${visitor.purpose}"`,
+          `"${visitor.time}"`
+        ].join(',');
+        csvContent += row + '\n';
+      });
+      
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `visitor_logbook_${new Date().getTime()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllData() {
+      if (confirm('⚠️ WARNING: Are you sure you want to delete ALL visitor data? This cannot be undone!')) {
+        if (confirm('⚠️ This will permanently delete all visitor records. Continue?')) {
+          localStorage.removeItem('visitors');
+          loadVisitorData();
+          alert('All data has been cleared!');
+        }
+      }
+    }
+
+    function refreshData() {
+      loadVisitorData();
+      alert('Data refreshed!');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Load data on page load
+    window.addEventListener('load', loadVisitorData);
+  </script>
+</body>
+</html>
+
